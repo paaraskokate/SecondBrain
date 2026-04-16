@@ -2,9 +2,26 @@ import { getDatabase } from './client';
 import { generateId } from '@/src/utils/id-generator';
 import type { Tag, CreateTagInput } from '@/src/types';
 
+export interface TagWithCount extends Tag {
+  note_count: number;
+}
+
 export async function getAllTags(): Promise<Tag[]> {
   const db = await getDatabase();
   return db.getAllAsync<Tag>('SELECT * FROM tags ORDER BY name ASC');
+}
+
+export async function getTagsWithNoteCounts(): Promise<TagWithCount[]> {
+  const db = await getDatabase();
+  return db.getAllAsync<TagWithCount>(`
+    SELECT t.*,
+      (SELECT COUNT(*) FROM note_tags nt
+       INNER JOIN notes n ON n.id = nt.note_id
+       WHERE nt.tag_id = t.id AND n.is_archived = 0
+      ) as note_count
+    FROM tags t
+    ORDER BY t.name ASC
+  `);
 }
 
 export async function getTagsForNote(noteId: string): Promise<Tag[]> {

@@ -19,19 +19,23 @@ async function syncLinksForContent(noteId: string, content: string) {
 
 interface NotesState {
   notes: Note[];
+  favorites: Note[];
   isLoading: boolean;
   error: string | null;
   loadNotes: () => Promise<void>;
+  loadFavoriteNotes: () => Promise<void>;
   loadNotesByFolder: (folderId: string) => Promise<void>;
   createNote: (input: CreateNoteInput) => Promise<string>;
   updateNote: (input: UpdateNoteInput) => Promise<void>;
   deleteNote: (id: string) => Promise<void>;
   togglePin: (id: string) => Promise<void>;
+  toggleFavorite: (id: string) => Promise<void>;
   toggleArchive: (id: string) => Promise<void>;
 }
 
 export const useNotesStore = create<NotesState>((set, get) => ({
   notes: [],
+  favorites: [],
   isLoading: false,
   error: null,
 
@@ -40,6 +44,16 @@ export const useNotesStore = create<NotesState>((set, get) => ({
     try {
       const notes = await NotesRepo.getAllNotes();
       set({ notes, isLoading: false });
+    } catch (err) {
+      set({ error: (err as Error).message, isLoading: false });
+    }
+  },
+
+  loadFavoriteNotes: async () => {
+    set({ isLoading: true, error: null });
+    try {
+      const favorites = await NotesRepo.getFavoriteNotes();
+      set({ favorites, isLoading: false });
     } catch (err) {
       set({ error: (err as Error).message, isLoading: false });
     }
@@ -80,6 +94,22 @@ export const useNotesStore = create<NotesState>((set, get) => ({
     if (!note) return;
     await NotesRepo.updateNote({ id, is_pinned: note.is_pinned ? 0 : 1 });
     await get().loadNotes();
+  },
+
+  toggleFavorite: async (id) => {
+    // Favorites are stored as is_pinned
+    const allNotes = [...get().notes, ...get().favorites];
+    const note = allNotes.find(n => n.id === id);
+    if (!note) {
+      // Try loading from DB directly
+      const dbNote = await NotesRepo.getNoteById(id);
+      if (!dbNote) return;
+      await NotesRepo.updateNote({ id, is_pinned: dbNote.is_pinned ? 0 : 1 });
+    } else {
+      await NotesRepo.updateNote({ id, is_pinned: note.is_pinned ? 0 : 1 });
+    }
+    await get().loadNotes();
+    await get().loadFavoriteNotes();
   },
 
   toggleArchive: async (id) => {

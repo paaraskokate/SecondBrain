@@ -49,3 +49,23 @@ export async function resolveNoteTitleMap(): Promise<Map<string, string>> {
   }
   return map;
 }
+
+export interface GraphLink {
+  source_note_id: string;
+  target_note_id: string;
+}
+
+export async function getAllLinks(): Promise<GraphLink[]> {
+  const db = await getDatabase();
+  return db.getAllAsync<GraphLink>(
+    'SELECT source_note_id, target_note_id FROM note_links'
+  );
+}
+
+export async function getLinkCount(): Promise<number> {
+  const db = await getDatabase();
+  const result = await db.getFirstAsync<{ count: number }>(
+    'SELECT COUNT(*) as count FROM note_links'
+  );
+  return result?.count ?? 0;
+}

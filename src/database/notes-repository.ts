@@ -10,6 +10,13 @@ export async function getAllNotes(includeArchived = false): Promise<Note[]> {
   return db.getAllAsync<Note>(query);
 }
 
+export async function getFavoriteNotes(): Promise<Note[]> {
+  const db = await getDatabase();
+  return db.getAllAsync<Note>(
+    'SELECT * FROM notes WHERE is_pinned = 1 AND is_archived = 0 ORDER BY updated_at DESC'
+  );
+}
+
 export async function getNotesByFolder(folderId: string): Promise<Note[]> {
   const db = await getDatabase();
   return db.getAllAsync<Note>(
@@ -115,5 +122,24 @@ export async function searchNotesWithFilters(
   return db.getAllAsync<Note>(
     `SELECT n.* FROM notes n ${whereClause} ORDER BY n.is_pinned DESC, n.updated_at DESC`,
     params
+  );
+}
+
+export async function getNoteCount(): Promise<number> {
+  const db = await getDatabase();
+  const result = await db.getFirstAsync<{ count: number }>(
+    'SELECT COUNT(*) as count FROM notes WHERE is_archived = 0'
+  );
+  return result?.count ?? 0;
+}
+
+export async function searchNotesByTag(tagId: string): Promise<Note[]> {
+  const db = await getDatabase();
+  return db.getAllAsync<Note>(
+    `SELECT n.* FROM notes n
+     INNER JOIN note_tags nt ON n.id = nt.note_id
+     WHERE nt.tag_id = ? AND n.is_archived = 0
+     ORDER BY n.updated_at DESC`,
+    [tagId]
   );
 }
