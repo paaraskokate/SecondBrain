@@ -1,7 +1,8 @@
 import React, { useCallback } from 'react';
-import { FlatList, Platform, Pressable, StyleSheet, View } from 'react-native';
+import { Platform, StyleSheet, View, Image } from 'react-native';
+import Animated, { FadeInDown, LinearTransition } from 'react-native-reanimated';
+import { AnimatedPressable } from '@/src/components/animated-pressable';
 import { useFocusEffect, useRouter } from 'expo-router';
-import { useNavigation, DrawerActions } from '@react-navigation/native';
 import { ThemedText } from '@/components/themed-text';
 import { IconSymbol } from '@/components/ui/icon-symbol';
 import { NoteCard } from '@/src/components/note-card';
@@ -15,7 +16,6 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 export default function AllNotesScreen() {
   const router = useRouter();
-  const navigation = useNavigation();
   const colorScheme = useColorScheme() ?? 'light';
   const colors = Colors[colorScheme];
   const { notes, isLoading, loadNotes, deleteNote, toggleFavorite } = useNotesStore();
@@ -38,43 +38,61 @@ export default function AllNotesScreen() {
     });
   };
 
-  const openDrawer = () => {
-    navigation.dispatch(DrawerActions.openDrawer());
-  };
 
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]} edges={['top']}>
       {/* Header */}
       <View style={[styles.header, { borderBottomColor: colors.cardBorder }]}>
-        <Pressable onPress={openDrawer} style={styles.menuButton} hitSlop={12}>
-          <IconSymbol name="line.3.horizontal" size={26} color={colors.text} />
-        </Pressable>
+        <Image 
+          source={require('@/assets/images/logo.png')} 
+          style={{ width: 44, height: 44, borderRadius: 12 }}
+          resizeMode="contain" 
+        />
         <View style={styles.headerTextContainer}>
           <ThemedText style={[styles.headerTitle, { color: colors.text }]}>Notes</ThemedText>
           <ThemedText style={[styles.headerSubtitle, { color: colors.muted }]}>
             {notes.length} total notes
           </ThemedText>
         </View>
+        <View style={{ flexDirection: 'row', gap: 4 }}>
+          <AnimatedPressable 
+            onPress={() => {
+              const { Appearance } = require('react-native');
+              Appearance.setColorScheme(colorScheme === 'dark' ? 'light' : 'dark');
+            }} 
+            style={styles.menuButton} 
+            hitSlop={12} 
+            scaleTo={0.9}
+          >
+            <IconSymbol name={colorScheme === 'dark' ? 'sun.max' : 'moon.fill'} size={24} color={colors.tint} />
+          </AnimatedPressable>
+          <AnimatedPressable onPress={() => router.push('/note/create')} style={styles.menuButton} hitSlop={12} scaleTo={0.9}>
+            <IconSymbol name="plus" size={26} color={colors.tint} />
+          </AnimatedPressable>
+        </View>
       </View>
 
       {/* Notes List */}
-      <FlatList
+      <Animated.FlatList
         data={notes}
         keyExtractor={(item) => item.id}
-        renderItem={({ item }) => (
-          <NoteCard
-            note={item}
-            onPress={() => router.push(`/note/${item.id}`)}
-            onToggleFavorite={toggleFavorite}
-            onDelete={handleDelete}
-          />
+        itemLayoutAnimation={LinearTransition.springify()}
+        renderItem={({ item, index }) => (
+          <Animated.View entering={FadeInDown.springify().damping(18).stiffness(120).delay(Math.min(index, 15) * 50)} layout={LinearTransition.springify()}>
+            <NoteCard
+              note={item}
+              onPress={() => router.push(`/note/${item.id}`)}
+              onToggleFavorite={toggleFavorite}
+              onDelete={handleDelete}
+            />
+          </Animated.View>
         )}
         ListEmptyComponent={
           !isLoading ? (
             <EmptyState
               icon="doc.text"
               title="No notes yet"
-              subtitle="Tap + New Note in the sidebar to create your first note"
+              subtitle="Tap the + icon to create your first note"
             />
           ) : null
         }

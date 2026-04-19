@@ -16,10 +16,12 @@ import React, { useCallback, useEffect, useState } from 'react';
 import {
     Alert,
     FlatList,
-    Pressable,
     StyleSheet,
     View,
 } from 'react-native';
+import Animated, { FadeInDown, LinearTransition } from 'react-native-reanimated';
+import { AnimatedPressable } from '@/src/components/animated-pressable';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 export default function FolderScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -27,6 +29,7 @@ export default function FolderScreen() {
   const navigation = useNavigation();
   const colorScheme = useColorScheme() ?? 'light';
   const colors = Colors[colorScheme];
+  const insets = useSafeAreaInsets();
   const { notes, isLoading, loadNotesByFolder, deleteNote } = useNotesStore();
   const { folders, loadFolders, createFolder, deleteFolder: removeFolderStore } = useFoldersStore();
 
@@ -47,15 +50,15 @@ export default function FolderScreen() {
         title: folder.name,
         headerRight: () => (
           <View style={styles.headerRight}>
-            <Pressable onPress={handleAddSubfolder} style={styles.headerButton}>
+            <AnimatedPressable onPress={handleAddSubfolder} style={styles.headerButton} scaleTo={0.8}>
               <IconSymbol name="folder" size={20} color={colors.tint} />
-            </Pressable>
-            <Pressable onPress={() => router.push('/note/create')} style={styles.headerButton}>
+            </AnimatedPressable>
+            <AnimatedPressable onPress={() => router.push('/note/create')} style={styles.headerButton} scaleTo={0.8}>
               <IconSymbol name="plus" size={22} color={colors.tint} />
-            </Pressable>
-            <Pressable onPress={handleDeleteFolder} style={styles.headerButton}>
+            </AnimatedPressable>
+            <AnimatedPressable onPress={handleDeleteFolder} style={styles.headerButton} scaleTo={0.8}>
               <IconSymbol name="trash" size={20} color={colors.destructive} />
-            </Pressable>
+            </AnimatedPressable>
           </View>
         ),
       });
@@ -105,12 +108,13 @@ export default function FolderScreen() {
           <ThemedText style={[styles.sectionTitle, { color: colors.muted }]}>
             SUBFOLDERS
           </ThemedText>
-          {subfolders.map(sub => (
-            <FolderItem
-              key={sub.id}
-              folder={sub}
-              onPress={() => router.push(`/folder/${sub.id}`)}
-            />
+          {subfolders.map((sub, index) => (
+            <Animated.View key={sub.id} layout={LinearTransition.springify()}>
+              <FolderItem
+                folder={sub}
+                onPress={() => router.push(`/folder/${sub.id}`)}
+              />
+            </Animated.View>
           ))}
         </View>
       )}
@@ -124,16 +128,19 @@ export default function FolderScreen() {
 
   return (
     <View style={[styles.container, { backgroundColor: colors.background }]}>
-      <FlatList
+      <Animated.FlatList
         data={notes}
         keyExtractor={(item) => item.id}
+        itemLayoutAnimation={LinearTransition.springify()}
         ListHeaderComponent={<ListHeader />}
-        renderItem={({ item }) => (
-          <NoteCard
-            note={item}
-            onPress={() => router.push(`/note/${item.id}`)}
-            onLongPress={() => handleLongPress(item.id)}
-          />
+        renderItem={({ item, index }) => (
+          <Animated.View entering={FadeInDown.springify().damping(18).stiffness(120).delay(Math.min(index, 15) * 50)} layout={LinearTransition.springify()}>
+            <NoteCard
+              note={item}
+              onPress={() => router.push(`/note/${item.id}`)}
+              onLongPress={() => handleLongPress(item.id)}
+            />
+          </Animated.View>
         )}
         ListEmptyComponent={
           !isLoading && subfolders.length === 0 ? (
@@ -144,7 +151,7 @@ export default function FolderScreen() {
             />
           ) : null
         }
-        contentContainerStyle={styles.list}
+        contentContainerStyle={[styles.list, { paddingBottom: insets.bottom + 16 }]}
         keyboardDismissMode="on-drag"
         keyboardShouldPersistTaps="handled"
         refreshing={isLoading}

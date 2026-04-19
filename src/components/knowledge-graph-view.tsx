@@ -1,5 +1,7 @@
 import React, { useEffect, useState, useRef } from 'react';
 import { Dimensions, Pressable, StyleSheet, View } from 'react-native';
+import { Gesture, GestureDetector } from 'react-native-gesture-handler';
+import Animated, { useSharedValue, useAnimatedStyle } from 'react-native-reanimated';
 import Svg, { Circle, Defs, Line, Text as SvgText, G, RadialGradient, Stop, Path } from 'react-native-svg';
 import * as NotesRepo from '@/src/database/notes-repository';
 import * as LinksRepo from '@/src/database/links-repository';
@@ -29,12 +31,12 @@ interface KnowledgeGraphViewProps {
 }
 
 const NODE_PALETTE = [
-  '#8B5CF6', // violet
-  '#3B82F6', // blue
-  '#EC4899', // pink
-  '#06B6D4', // cyan
-  '#F59E0B', // amber
-  '#10B981', // emerald
+  '#CDB4DB', // Pastel pink/purple
+  '#FFC8DD', // Pastel pink
+  '#FFAFCC', // Pastel deep pink
+  '#BDE0FE', // Pastel blue
+  '#A2D2FF', // Pastel deeper blue
+  '#CAFFBF', // Pastel green
 ];
 
 export function KnowledgeGraphView({
@@ -50,10 +52,47 @@ export function KnowledgeGraphView({
   const animationRef = useRef<ReturnType<typeof requestAnimationFrame> | null>(null);
 
   const { width: screenWidth, height: screenHeight } = Dimensions.get('window');
-  const svgWidth = screenWidth;
-  const svgHeight = Math.max(400, screenHeight - 240);
+  // Make the graph space 2.5x larger than screen to allow panning!
+  const svgWidth = screenWidth * 2.5;
+  const svgHeight = Math.max(800, screenHeight * 2);
   const centerX = svgWidth / 2;
   const centerY = svgHeight / 2;
+
+  const translateX = useSharedValue(-(svgWidth / 2 - screenWidth / 2));
+  const translateY = useSharedValue(-(svgHeight / 2 - screenHeight / 2));
+  const startX = useSharedValue(0);
+  const startY = useSharedValue(0);
+
+  const scale = useSharedValue(1);
+  const savedScale = useSharedValue(1);
+
+  const panGesture = Gesture.Pan()
+    .onStart(() => {
+      startX.value = translateX.value;
+      startY.value = translateY.value;
+    })
+    .onUpdate((e) => {
+      translateX.value = Math.max(-svgWidth + screenWidth, Math.min(0, startX.value + e.translationX));
+      translateY.value = Math.max(-svgHeight + screenHeight, Math.min(0, startY.value + e.translationY));
+    });
+
+  const pinchGesture = Gesture.Pinch()
+    .onUpdate((e) => {
+      scale.value = Math.max(0.5, Math.min(savedScale.value * e.scale, 3));
+    })
+    .onEnd(() => {
+      savedScale.value = scale.value;
+    });
+
+  const composedGesture = Gesture.Simultaneous(panGesture, pinchGesture);
+
+  const animatedStyle = useAnimatedStyle(() => ({
+    transform: [
+      { translateX: translateX.value },
+      { translateY: translateY.value },
+      { scale: scale.value },
+    ],
+  }));
 
   useEffect(() => {
     loadGraphData();
@@ -77,7 +116,8 @@ export function KnowledgeGraphView({
       const graphNodes: GraphNode[] = allNotes.map((note, i) => {
         const connections = connectionCount.get(note.id) || 0;
         const angle = (i / allNotes.length) * Math.PI * 2 - Math.PI / 2;
-        const spread = Math.min(svgWidth, svgHeight) * 0.28;
+        // Spread further apart
+        const spread = Math.min(svgWidth, svgHeight) * 0.35;
         return {
           id: note.id,
           label: note.title || 'Untitled',
@@ -105,13 +145,10 @@ export function KnowledgeGraphView({
   };
 
   const runSimulation = (initialNodes: GraphNode[], graphEdges: GraphEdge[]) => {
-    let iter = 0;
-    const maxIter = 250;
     const nodes = initialNodes.map(n => ({ ...n }));
+    const maxIter = 250;
 
-    const tick = () => {
-      if (iter >= maxIter) { setNodes(nodes.map(n => ({ ...n }))); return; }
-
+    for (let iter = 0; iter < maxIter; iter++) {
       const alpha = Math.max(0.01, (1 - iter / maxIter) ** 0.7);
 
       // Repulsion
@@ -120,7 +157,7 @@ export function KnowledgeGraphView({
           const dx = nodes[j].x - nodes[i].x;
           const dy = nodes[j].y - nodes[i].y;
           const dist = Math.max(Math.sqrt(dx * dx + dy * dy), 1);
-          const minDist = nodes[i].radius + nodes[j].radius + 80;
+          const minDist = nodes[i].radius + nodes[j].radius + 120; // Increased spacing
           let force = (5000 * alpha) / (dist * dist);
           if (dist < minDist) force += (minDist - dist) * 0.8 * alpha;
           const fx = (dx / dist) * force;
@@ -137,7 +174,7 @@ export function KnowledgeGraphView({
         if (!s || !t) continue;
         const dx = t.x - s.x, dy = t.y - s.y;
         const dist = Math.max(Math.sqrt(dx * dx + dy * dy), 1);
-        const ideal = 160 + (s.radius + t.radius) * 0.5;
+        const ideal = 200 + (s.radius + t.radius) * 0.5; // Increased link distance
         const force = (dist - ideal) * 0.012 * alpha;
         const fx = (dx / dist) * force, fy = (dy / dist) * force;
         s.vx += fx; s.vy += fy;
@@ -153,13 +190,9 @@ export function KnowledgeGraphView({
         n.x = Math.max(70, Math.min(svgWidth - 70, n.x));
         n.y = Math.max(70, Math.min(svgHeight - 70, n.y));
       }
+    }
 
-      iter++;
-      if (iter % 3 === 0 || iter >= maxIter) setNodes(nodes.map(n => ({ ...n })));
-      if (iter < maxIter) animationRef.current = requestAnimationFrame(tick);
-    };
-
-    animationRef.current = requestAnimationFrame(tick);
+    setNodes(nodes);
   };
 
   const handleNodePress = (nodeId: string) => {
@@ -197,15 +230,9 @@ export function KnowledgeGraphView({
 
   return (
     <View style={styles.container}>
-      <Svg width={svgWidth} height={svgHeight}>
-        <Defs>
-          {NODE_PALETTE.map((c, i) => (
-            <RadialGradient key={`g${i}`} id={`ng${i}`} cx="40%" cy="40%">
-              <Stop offset="0%" stopColor={c} stopOpacity="0.9" />
-              <Stop offset="100%" stopColor={c} stopOpacity="0.6" />
-            </RadialGradient>
-          ))}
-        </Defs>
+      <GestureDetector gesture={composedGesture}>
+        <Animated.View style={[{ width: svgWidth, height: svgHeight }, animatedStyle]}>
+          <Svg width={svgWidth} height={svgHeight}>
 
         {/* Edges with animated opacity */}
         {edges.map((edge, i) => {
@@ -261,24 +288,16 @@ export function KnowledgeGraphView({
               {/* Selection ring */}
               {isSelected && (
                 <Circle cx={node.x} cy={node.y} r={node.radius + 6}
-                  fill="none" stroke={color} strokeWidth={2} strokeDasharray="4 3" opacity={0.7} />
+                  fill="none" stroke={color} strokeWidth={3} strokeDasharray="6 4" opacity={1} />
               )}
 
-              {/* Glow */}
-              <Circle cx={node.x} cy={node.y} r={node.radius + 4}
-                fill={color} opacity={isSelected ? 0.18 : 0.08} />
-
-              {/* Main circle */}
+              {/* Main circle brutalist */}
               <Circle cx={node.x} cy={node.y} r={node.radius}
-                fill={`url(#ng${idx % NODE_PALETTE.length})`} />
-
-              {/* Inner highlight */}
-              <Circle cx={node.x - node.radius * 0.2} cy={node.y - node.radius * 0.25}
-                r={node.radius * 0.35} fill="white" opacity={0.15} />
+                fill={color} stroke={graphLineColor} strokeWidth={3} />
 
               {/* Connection count */}
               <SvgText x={node.x} y={node.y + 5}
-                fill="white" fontSize={node.radius > 30 ? 13 : 11}
+                fill={graphLineColor} fontSize={node.radius > 30 ? 14 : 12}
                 fontWeight="700" textAnchor="middle">
                 {node.connections}
               </SvgText>
@@ -292,7 +311,9 @@ export function KnowledgeGraphView({
             </G>
           );
         })}
-      </Svg>
+          </Svg>
+        </Animated.View>
+      </GestureDetector>
 
       {/* Legend */}
       {selectedNode && (
@@ -316,7 +337,13 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(23,23,23,0.85)',
     paddingHorizontal: 16,
     paddingVertical: 8,
-    borderRadius: 20,
+    borderWidth: 2,
+    borderColor: '#171717',
+    shadowColor: '#171717',
+    shadowOffset: { width: 4, height: 4 },
+    shadowOpacity: 1,
+    shadowRadius: 0,
+    elevation: 4,
   },
   legendText: {
     fontSize: 12,

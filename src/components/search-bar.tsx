@@ -3,7 +3,7 @@ import { Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native
 import { ThemedText } from '@/components/themed-text';
 import { IconSymbol } from '@/components/ui/icon-symbol';
 import { TagChip } from './tag-chip';
-import { Colors } from '@/constants/theme';
+import { Colors, Simplibrutalism } from '@/constants/theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useTagsStore } from '@/src/stores/tags-store';
 import { useFoldersStore } from '@/src/stores/folders-store';
@@ -27,13 +27,14 @@ export function SearchBar({
 }: SearchBarProps) {
   const colorScheme = useColorScheme() ?? 'light';
   const colors = Colors[colorScheme];
+  const brutalStyles = Simplibrutalism[colorScheme];
   const { tags } = useTagsStore();
   const { folders } = useFoldersStore();
 
   return (
     <View style={styles.container}>
-      <View style={[styles.inputContainer, { backgroundColor: colors.searchBackground }]}>
-        <IconSymbol name="magnifyingglass" size={18} color={colors.muted} />
+      <View style={[styles.inputContainer, brutalStyles, { backgroundColor: colors.searchBackground }]}>
+        <IconSymbol name="magnifyingglass" size={18} color={colors.textSecondary} />
         <TextInput
           style={[styles.input, { color: colors.text }]}
           placeholder="Search notes..."
@@ -59,8 +60,9 @@ export function SearchBar({
               style={[
                 styles.filterChip,
                 {
-                  backgroundColor: selectedFolderId === folder.id ? folder.color + '33' : colors.cardBackground,
+                  backgroundColor: selectedFolderId === folder.id ? folder.color + '40' : colors.cardBackground,
                   borderColor: selectedFolderId === folder.id ? folder.color : colors.cardBorder,
+                  borderWidth: 2,
                 },
               ]}>
               <IconSymbol name="folder.fill" size={12} color={selectedFolderId === folder.id ? folder.color : colors.muted} />
@@ -100,13 +102,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 8,
     paddingHorizontal: 12,
-    borderRadius: 10,
-    height: 40,
+    height: 48,
   },
   input: {
     flex: 1,
     fontSize: 16,
-    height: 40,
+    height: 48,
   },
   filtersRow: {
     gap: 6,
@@ -115,11 +116,8 @@ const styles = StyleSheet.create({
   filterChip: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: 12,
-    borderWidth: 1,
+    paddingVertical: 6,
+    borderRadius: 16,
   },
   filterChipText: {
     fontSize: 12,

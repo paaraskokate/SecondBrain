@@ -1,17 +1,16 @@
 import React, { useCallback, useState, useEffect } from 'react';
 import {
-  FlatList,
   Keyboard,
-  Pressable,
   ScrollView,
   StyleSheet,
   TextInput,
   View,
 } from 'react-native';
 import { useFocusEffect, useRouter } from 'expo-router';
-import { useNavigation, DrawerActions } from '@react-navigation/native';
 import { ThemedText } from '@/components/themed-text';
 import { IconSymbol } from '@/components/ui/icon-symbol';
+import { AnimatedPressable } from '@/src/components/animated-pressable';
+import Animated, { FadeInDown, LinearTransition } from 'react-native-reanimated';
 import { NoteCard } from '@/src/components/note-card';
 import { EmptyState } from '@/src/components/empty-state';
 import { Colors } from '@/constants/theme';
@@ -30,7 +29,6 @@ export default function SearchScreen() {
   const colorScheme = useColorScheme() ?? 'light';
   const colors = Colors[colorScheme];
   const router = useRouter();
-  const navigation = useNavigation();
   const { deleteNote, toggleFavorite } = useNotesStore();
 
   const [query, setQuery] = useState('');
@@ -74,9 +72,6 @@ export default function SearchScreen() {
       .then(setTagFilteredNotes);
   }, [selectedTagIds]);
 
-  const openDrawer = () => {
-    navigation.dispatch(DrawerActions.openDrawer());
-  };
 
   const handleDelete = (noteId: string) => {
     showConfirmDialog({
@@ -121,9 +116,6 @@ export default function SearchScreen() {
     <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]} edges={['top']}>
       {/* Header */}
       <View style={[styles.header, { borderBottomColor: colors.cardBorder }]}>
-        <Pressable onPress={openDrawer} style={styles.menuButton} hitSlop={12}>
-          <IconSymbol name="line.3.horizontal" size={26} color={colors.text} />
-        </Pressable>
         <ThemedText style={[styles.headerTitle, { color: colors.text }]}>Search</ThemedText>
       </View>
 
@@ -149,8 +141,9 @@ export default function SearchScreen() {
 
       {/* Tabs */}
       <View style={styles.tabsRow}>
-        <Pressable
+        <AnimatedPressable
           onPress={() => setActiveTab('results')}
+          scaleTo={0.95}
           style={[
             styles.tab,
             {
@@ -167,9 +160,10 @@ export default function SearchScreen() {
           >
             Search Results ({results.length})
           </ThemedText>
-        </Pressable>
-        <Pressable
+        </AnimatedPressable>
+        <AnimatedPressable
           onPress={() => setActiveTab('tags')}
+          scaleTo={0.95}
           style={[
             styles.tab,
             {
@@ -186,14 +180,15 @@ export default function SearchScreen() {
           >
             Browse by Tags ({totalTags})
           </ThemedText>
-        </Pressable>
+        </AnimatedPressable>
       </View>
 
       {/* Content */}
       {activeTab === 'tags' ? (
-        <FlatList
+        <Animated.FlatList
           data={tagFilteredNotes}
           keyExtractor={(item) => item.id}
+          itemLayoutAnimation={LinearTransition.springify()}
           ListHeaderComponent={
             <View style={styles.tagsSection}>
               {/* Tag Header */}
@@ -204,11 +199,11 @@ export default function SearchScreen() {
                     : 'Select tags to filter notes'}
                 </ThemedText>
                 {selectedTagIds.size > 0 && (
-                  <Pressable onPress={clearTagSelection} hitSlop={8}>
+                  <AnimatedPressable onPress={clearTagSelection} hitSlop={8}>
                     <ThemedText style={[styles.clearText, { color: colors.tint }]}>
                       Clear all
                     </ThemedText>
-                  </Pressable>
+                  </AnimatedPressable>
                 )}
               </View>
 
@@ -217,16 +212,16 @@ export default function SearchScreen() {
                 {tagsWithCounts.map(tag => {
                   const isSelected = selectedTagIds.has(tag.id);
                   return (
-                    <Pressable
+                    <AnimatedPressable
                       key={tag.id}
                       onPress={() => handleTagToggle(tag.id)}
-                      style={({ pressed }) => [
+                      scaleTo={0.95}
+                      style={[
                         styles.tagPill,
                         {
                           backgroundColor: isSelected ? tag.color + '20' : colors.searchBackground,
                           borderColor: isSelected ? tag.color : colors.cardBorder,
                         },
-                        pressed && { transform: [{ scale: 0.97 }] },
                       ]}
                     >
                       <View style={[styles.tagColorDot, { backgroundColor: tag.color }]} />
@@ -249,7 +244,7 @@ export default function SearchScreen() {
                           {tag.note_count}
                         </ThemedText>
                       </View>
-                    </Pressable>
+                    </AnimatedPressable>
                   );
                 })}
               </View>
@@ -264,15 +259,17 @@ export default function SearchScreen() {
               )}
             </View>
           }
-          renderItem={({ item }) => (
-            <View style={styles.noteCardWrapper}>
-              <NoteCard
-                note={item}
-                onPress={() => router.push(`/note/${item.id}`)}
-                onToggleFavorite={toggleFavorite}
-                onDelete={handleDelete}
-              />
-            </View>
+          renderItem={({ item, index }) => (
+            <Animated.View entering={FadeInDown.springify().damping(18).stiffness(120).delay(Math.min(index, 15) * 50)} layout={LinearTransition.springify()}>
+              <View style={styles.noteCardWrapper}>
+                <NoteCard
+                  note={item}
+                  onPress={() => router.push(`/note/${item.id}`)}
+                  onToggleFavorite={toggleFavorite}
+                  onDelete={handleDelete}
+                />
+              </View>
+            </Animated.View>
           )}
           ListEmptyComponent={
             selectedTagIds.size > 0 ? (
@@ -288,16 +285,19 @@ export default function SearchScreen() {
           showsVerticalScrollIndicator={false}
         />
       ) : (
-        <FlatList
+        <Animated.FlatList
           data={results}
           keyExtractor={(item) => item.id}
-          renderItem={({ item }) => (
-            <NoteCard
+          itemLayoutAnimation={LinearTransition.springify()}
+          renderItem={({ item, index }) => (
+            <Animated.View entering={FadeInDown.springify().damping(18).stiffness(120).delay(Math.min(index, 15) * 50)} layout={LinearTransition.springify()}>
+              <NoteCard
               note={item}
               onPress={() => router.push(`/note/${item.id}`)}
               onToggleFavorite={toggleFavorite}
               onDelete={handleDelete}
             />
+          </Animated.View>
           )}
           ListEmptyComponent={
             <EmptyState

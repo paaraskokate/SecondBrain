@@ -11,7 +11,7 @@ import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { IconSymbol } from '@/components/ui/icon-symbol';
 import { TagChip } from './tag-chip';
-import { Colors } from '@/constants/theme';
+import { Colors, Simplibrutalism } from '@/constants/theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useTagsStore } from '@/src/stores/tags-store';
 import type { Tag } from '@/src/types';
@@ -31,6 +31,7 @@ interface TagPickerProps {
 export function TagPicker({ visible, selectedTagIds, onDone, onClose }: TagPickerProps) {
   const colorScheme = useColorScheme() ?? 'light';
   const colors = Colors[colorScheme];
+  const brutalStyles = Simplibrutalism[colorScheme];
   const { tags, loadTags, createTag } = useTagsStore();
   const [selected, setSelected] = useState<string[]>(selectedTagIds);
   const [newTagName, setNewTagName] = useState('');
@@ -82,7 +83,7 @@ export function TagPicker({ visible, selectedTagIds, onDone, onClose }: TagPicke
 
         <View style={[styles.createSection, { borderBottomColor: colors.cardBorder }]}>
           <TextInput
-            style={[styles.input, { color: colors.text, backgroundColor: colors.searchBackground }]}
+            style={[styles.input, brutalStyles, { color: colors.text, backgroundColor: colors.searchBackground }]}
             placeholder="New tag name"
             placeholderTextColor={colors.muted}
             value={newTagName}
@@ -106,8 +107,8 @@ export function TagPicker({ visible, selectedTagIds, onDone, onClose }: TagPicke
           {newTagName.trim() ? (
             <Pressable
               onPress={handleCreateTag}
-              style={[styles.createButton, { backgroundColor: colors.tint }]}>
-              <ThemedText style={styles.createButtonText}>Create "{newTagName.trim()}"</ThemedText>
+              style={[styles.createButton, brutalStyles, { backgroundColor: colors.drawerNewNoteButton }]}>
+              <ThemedText style={[styles.createButtonText, { color: colors.drawerNewNoteText }]}>Create "{newTagName.trim()}"</ThemedText>
             </Pressable>
           ) : null}
         </View>
@@ -154,8 +155,8 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   input: {
-    height: 40,
-    borderRadius: 8,
+    height: 48,
+    borderRadius: 16,
     paddingHorizontal: 12,
     fontSize: 15,
   },
@@ -170,17 +171,17 @@ const styles = StyleSheet.create({
   },
   colorSwatchSelected: {
     borderWidth: 3,
-    borderColor: '#fff',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.3,
-    shadowRadius: 2,
+    borderColor: '#171717',
+    shadowColor: '#171717',
+    shadowOffset: { width: 3, height: 3 },
+    shadowOpacity: 1,
+    shadowRadius: 0,
     elevation: 3,
   },
   createButton: {
-    paddingVertical: 8,
+    paddingVertical: 12,
     paddingHorizontal: 16,
-    borderRadius: 8,
+    borderRadius: 16,
     alignItems: 'center',
   },
   createButtonText: {
@@ -197,6 +198,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: 16,
     paddingVertical: 12,
-    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomWidth: 2,
   },
 });

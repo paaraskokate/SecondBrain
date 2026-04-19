@@ -25,6 +25,7 @@ import { BacklinksList } from '@/src/components/backlinks-list';
 import { showConfirmDialog } from '@/src/components/confirm-dialog';
 import * as FoldersRepo from '@/src/database/folders-repository';
 import type { Tag, FolderWithCount } from '@/src/types';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 export default function NoteDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -32,6 +33,7 @@ export default function NoteDetailScreen() {
   const navigation = useNavigation();
   const colorScheme = useColorScheme() ?? 'light';
   const colors = Colors[colorScheme];
+  const insets = useSafeAreaInsets();
   const { note, isLoading, reload } = useNote(id);
   const { updateNote, deleteNote, togglePin } = useNotesStore();
   const {
@@ -211,7 +213,7 @@ export default function NoteDetailScreen() {
 
   return (
     <View style={[styles.container, { backgroundColor: colors.background }]}>
-      <ScrollView contentContainerStyle={styles.content}>
+      <ScrollView contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 16 }]}>
         <MetaSection />
         <ThemedText style={styles.previewTitle}>
           {currentTitle || 'Untitled'}

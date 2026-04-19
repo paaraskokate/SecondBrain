@@ -1,8 +1,9 @@
 import React, { useEffect, useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { AnimatedPressable } from '@/src/components/animated-pressable';
 import { ThemedText } from '@/components/themed-text';
 import { IconSymbol } from '@/components/ui/icon-symbol';
-import { Colors } from '@/constants/theme';
+import { Colors, Simplibrutalism } from '@/constants/theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import type { Note, Tag } from '@/src/types';
 import type { FolderWithCount } from '@/src/types';
@@ -20,6 +21,7 @@ interface NoteCardProps {
 export function NoteCard({ note, onPress, onLongPress, onToggleFavorite, onDelete }: NoteCardProps) {
   const colorScheme = useColorScheme() ?? 'light';
   const colors = Colors[colorScheme];
+  const brutalStyles = Simplibrutalism[colorScheme];
   const [tags, setTags] = useState<Tag[]>([]);
   const [folder, setFolder] = useState<FolderWithCount | null>(null);
 
@@ -51,19 +53,17 @@ export function NoteCard({ note, onPress, onLongPress, onToggleFavorite, onDelet
   };
 
   return (
-    <Pressable
+    <AnimatedPressable
       onPress={onPress}
       onLongPress={onLongPress}
-      style={({ pressed }) => [
-        pressed && { opacity: 0.95, transform: [{ scale: 0.995 }] },
-      ]}
+      scaleTo={0.98}
     >
       <View
         style={[
           styles.card,
+          brutalStyles,
           {
             backgroundColor: colors.cardBackground,
-            borderColor: colors.cardBorder,
           },
         ]}
       >
@@ -72,20 +72,21 @@ export function NoteCard({ note, onPress, onLongPress, onToggleFavorite, onDelet
           <ThemedText style={[styles.title, { color: colors.text }]} numberOfLines={1}>
             {note.title || 'Untitled'}
           </ThemedText>
-          <Pressable
+          <AnimatedPressable
             onPress={(e) => {
               e.stopPropagation?.();
               onToggleFavorite?.(note.id);
             }}
             hitSlop={10}
             style={styles.starButton}
+            scaleTo={0.8}
           >
             <IconSymbol
               name={isFavorite ? 'star.fill' : 'star'}
               size={20}
               color={isFavorite ? colors.favoriteActive : colors.favoriteInactive}
             />
-          </Pressable>
+          </AnimatedPressable>
         </View>
 
         {/* Content Preview */}
@@ -134,29 +135,29 @@ export function NoteCard({ note, onPress, onLongPress, onToggleFavorite, onDelet
             )}
           </View>
           {onDelete && (
-            <Pressable
+            <AnimatedPressable
               onPress={(e) => {
                 e.stopPropagation?.();
                 onDelete(note.id);
               }}
               hitSlop={10}
               style={styles.deleteButton}
+              scaleTo={0.8}
             >
               <IconSymbol name="trash" size={15} color={colors.muted} />
-            </Pressable>
+            </AnimatedPressable>
           )}
         </View>
       </View>
-    </Pressable>
+    </AnimatedPressable>
   );
 }
 
 const styles = StyleSheet.create({
   card: {
-    borderRadius: 12,
-    borderWidth: 1,
-    marginBottom: 10,
-    overflow: 'hidden',
+    marginBottom: 12,
+    // overflow: 'visible' allows iOS/Web drop shadows to be drawn outside
+    overflow: 'visible',
   },
   titleRow: {
     flexDirection: 'row',

@@ -1,7 +1,8 @@
 import React, { useCallback } from 'react';
-import { FlatList, Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import Animated, { FadeInDown, LinearTransition } from 'react-native-reanimated';
+import { AnimatedPressable } from '@/src/components/animated-pressable';
 import { useFocusEffect, useRouter } from 'expo-router';
-import { useNavigation, DrawerActions } from '@react-navigation/native';
 import { ThemedText } from '@/components/themed-text';
 import { IconSymbol } from '@/components/ui/icon-symbol';
 import { NoteCard } from '@/src/components/note-card';
@@ -14,7 +15,6 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 export default function FavoritesScreen() {
   const router = useRouter();
-  const navigation = useNavigation();
   const colorScheme = useColorScheme() ?? 'light';
   const colors = Colors[colorScheme];
   const { favorites, isLoading, loadFavoriteNotes, deleteNote, toggleFavorite } = useNotesStore();
@@ -43,17 +43,11 @@ export default function FavoritesScreen() {
     loadFavoriteNotes();
   };
 
-  const openDrawer = () => {
-    navigation.dispatch(DrawerActions.openDrawer());
-  };
 
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]} edges={['top']}>
       {/* Header */}
       <View style={[styles.header, { borderBottomColor: colors.cardBorder }]}>
-        <Pressable onPress={openDrawer} style={styles.menuButton} hitSlop={12}>
-          <IconSymbol name="line.3.horizontal" size={26} color={colors.text} />
-        </Pressable>
         <View style={styles.headerTextContainer}>
           <ThemedText style={[styles.headerTitle, { color: colors.text }]}>Favorites</ThemedText>
           <ThemedText style={[styles.headerSubtitle, { color: colors.muted }]}>
@@ -63,16 +57,19 @@ export default function FavoritesScreen() {
       </View>
 
       {/* Favorites List */}
-      <FlatList
+      <Animated.FlatList
         data={favorites}
         keyExtractor={(item) => item.id}
-        renderItem={({ item }) => (
-          <NoteCard
-            note={item}
-            onPress={() => router.push(`/note/${item.id}`)}
-            onToggleFavorite={handleToggleFavorite}
-            onDelete={handleDelete}
-          />
+        itemLayoutAnimation={LinearTransition.springify()}
+        renderItem={({ item, index }) => (
+          <Animated.View entering={FadeInDown.springify().damping(18).stiffness(120).delay(Math.min(index, 15) * 50)} layout={LinearTransition.springify()}>
+            <NoteCard
+              note={item}
+              onPress={() => router.push(`/note/${item.id}`)}
+              onToggleFavorite={handleToggleFavorite}
+              onDelete={handleDelete}
+            />
+          </Animated.View>
         )}
         ListEmptyComponent={
           !isLoading ? (

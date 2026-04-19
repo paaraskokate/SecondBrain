@@ -1,5 +1,6 @@
 import React from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { AnimatedPressable } from '@/src/components/animated-pressable';
 import { ThemedText } from '@/components/themed-text';
 import { IconSymbol } from '@/components/ui/icon-symbol';
 import type { Tag } from '@/src/types';
@@ -16,13 +17,17 @@ export function TagChip({ tag, onPress, onRemove, selected, small }: TagChipProp
   const bgOpacity = selected ? '33' : '1A'; // 20% or 10%
 
   return (
-    <Pressable
+    <AnimatedPressable
       onPress={onPress}
       style={[
         styles.chip,
         small && styles.chipSmall,
-        { backgroundColor: tag.color + bgOpacity },
-        selected && { borderColor: tag.color, borderWidth: 1.5 },
+        { 
+          backgroundColor: tag.color + bgOpacity,
+          borderColor: tag.color,
+          borderWidth: 2,
+        },
+        selected && { backgroundColor: tag.color + '66' },
       ]}>
       <ThemedText
         style={[
@@ -33,11 +38,11 @@ export function TagChip({ tag, onPress, onRemove, selected, small }: TagChipProp
         {tag.name}
       </ThemedText>
       {onRemove && (
-        <Pressable onPress={onRemove} style={styles.removeButton} hitSlop={8}>
+        <AnimatedPressable onPress={onRemove} style={styles.removeButton} hitSlop={8} scaleTo={0.8}>
           <IconSymbol name="xmark" size={12} color={tag.color} />
-        </Pressable>
+        </AnimatedPressable>
       )}
-    </Pressable>
+    </AnimatedPressable>
   );
 }
 
@@ -46,16 +51,14 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: 12,
+    paddingVertical: 6,
+    borderRadius: 16,
     gap: 4,
-    borderWidth: 1,
-    borderColor: 'transparent',
   },
   chipSmall: {
     paddingHorizontal: 8,
-    paddingVertical: 2,
-    borderRadius: 10,
+    paddingVertical: 4,
+    borderRadius: 14,
   },
   label: {
     fontSize: 13,

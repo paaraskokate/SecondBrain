@@ -28,10 +28,11 @@ export default function RootLayout() {
     <GestureHandlerRootView style={{ flex: 1 }}>
       <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
         <Stack>
-          <Stack.Screen name="(drawer)" options={{ headerShown: false }} />
+          <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
           <Stack.Screen name="note/[id]" options={{ title: 'Note' }} />
           <Stack.Screen name="note/create" options={{ title: 'New Note', presentation: 'modal' }} />
           <Stack.Screen name="folder/[id]" options={{ title: 'Folder' }} />
+          <Stack.Screen name="folders-modal" options={{ headerShown: false, presentation: 'transparentModal', animation: 'fade' }} />
         </Stack>
         <StatusBar style="auto" />
       </ThemeProvider>

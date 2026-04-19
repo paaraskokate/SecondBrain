@@ -5,9 +5,9 @@ export const Colors = {
     // Core
     text: '#171717',
     textSecondary: '#525252',
-    background: '#FAFAFA',
+    background: '#FFFDF8', // Warm pastel 
     tint: '#171717',
-    icon: '#737373',
+    icon: '#171717',
 
     // Legacy compatibility
     tabIconDefault: '#737373',
@@ -15,84 +15,107 @@ export const Colors = {
 
     // Cards
     cardBackground: '#FFFFFF',
-    cardBorder: '#E5E5E5',
-    searchBackground: '#F5F5F5',
+    cardBorder: '#171717',
+    searchBackground: '#FFFFFF',
 
     // Status
-    destructive: '#DC2626',
-    success: '#16A34A',
+    destructive: '#FFADAD', // Pastel Read
+    success: '#CAFFBF', // Pastel green
     muted: '#A3A3A3',
 
     // Favorites
-    favoriteActive: '#EAB308',
-    favoriteInactive: '#D4D4D4',
+    favoriteActive: '#FDFFB6', // Pastel yellow
+    favoriteInactive: '#E5E5E5',
 
-    // Tags — use colored backgrounds, not dark chips
-    chipBackground: '#F0F0F0',
-    chipText: '#525252',
+    // Tags
+    chipBackground: '#CDB4DB', 
+    chipText: '#171717',
 
     // Drawer
-    drawerBackground: '#FFFFFF',
-    drawerActiveItem: '#F5F5F5',
+    drawerBackground: '#FFFDF8',
+    drawerActiveItem: '#FFC6FF', // Pastel pink
     drawerActiveText: '#171717',
     drawerText: '#525252',
-    drawerIcon: '#A3A3A3',
-    drawerNewNoteButton: '#171717',
-    drawerNewNoteText: '#FFFFFF',
+    drawerIcon: '#171717',
+    drawerNewNoteButton: '#9BF6FF', // Pastel blue
+    drawerNewNoteText: '#171717',
 
     // Knowledge graph
-    graphNodeColor: '#7C3AED',
-    graphBackground: '#0A0A0A',
-    graphLineColor: '#404040',
-    graphText: '#FAFAFA',
-    graphSubtext: '#A3A3A3',
+    graphNodeColor: '#BDB2FF',
+    graphBackground: '#FFFDF8',
+    graphLineColor: '#171717',
+    graphText: '#171717',
+    graphSubtext: '#525252',
   },
   dark: {
     // Core
     text: '#FAFAFA',
     textSecondary: '#A3A3A3',
-    background: '#0A0A0A',
+    background: '#1A1A1A',
     tint: '#FAFAFA',
-    icon: '#A3A3A3',
+    icon: '#FAFAFA',
 
     // Legacy
     tabIconDefault: '#737373',
     tabIconSelected: '#FAFAFA',
 
     // Cards
-    cardBackground: '#171717',
-    cardBorder: '#262626',
-    searchBackground: '#171717',
+    cardBackground: '#262626',
+    cardBorder: '#FAFAFA',
+    searchBackground: '#262626',
 
     // Status
-    destructive: '#EF4444',
-    success: '#22C55E',
+    destructive: '#FFADAD',
+    success: '#CAFFBF',
     muted: '#737373',
 
     // Favorites
-    favoriteActive: '#EAB308',
+    favoriteActive: '#FDFFB6',
     favoriteInactive: '#525252',
 
     // Tags
-    chipBackground: '#262626',
-    chipText: '#D4D4D4',
+    chipBackground: '#BDB2FF',
+    chipText: '#171717',
 
     // Drawer
-    drawerBackground: '#0A0A0A',
-    drawerActiveItem: '#171717',
+    drawerBackground: '#1A1A1A',
+    drawerActiveItem: '#333333',
     drawerActiveText: '#FAFAFA',
     drawerText: '#A3A3A3',
-    drawerIcon: '#737373',
-    drawerNewNoteButton: '#FAFAFA',
-    drawerNewNoteText: '#0A0A0A',
+    drawerIcon: '#FAFAFA',
+    drawerNewNoteButton: '#9BF6FF',
+    drawerNewNoteText: '#171717',
 
     // Knowledge graph
-    graphNodeColor: '#7C3AED',
-    graphBackground: '#0A0A0A',
-    graphLineColor: '#404040',
+    graphNodeColor: '#BDB2FF',
+    graphBackground: '#1A1A1A',
+    graphLineColor: '#A3A3A3',
     graphText: '#FAFAFA',
     graphSubtext: '#737373',
   },
+};
+
+export const Simplibrutalism = {
+  light: {
+    borderWidth: 2,
+    borderRadius: 16,
+    borderColor: '#171717',
+    shadowColor: '#171717',
+    shadowOffset: { width: 4, height: 4 },
+    shadowOpacity: 1,
+    shadowRadius: 0,
+    elevation: 4,
+  },
+  dark: {
+    borderWidth: 2,
+    borderRadius: 16,
+    borderColor: '#FAFAFA',
+    shadowColor: '#000000',
+    shadowOffset: { width: 4, height: 4 },
+    shadowOpacity: 1,
+    shadowRadius: 0,
+    elevation: 4,
+  }
 };
 
 export const Fonts = Platform.select({
