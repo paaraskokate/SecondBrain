@@ -7,8 +7,11 @@ export function useDatabase() {
 
   useEffect(() => {
     initializeDatabase()
-      .then(() => setIsReady(true))
-      .catch((err) => setError(err.message));
+      .catch((err) => {
+        console.error('[useDatabase] initializeDatabase failed:', err);
+        setError(err instanceof Error ? err.message : String(err));
+      })
+      .finally(() => setIsReady(true));
   }, []);
 
   return { isReady, error };
