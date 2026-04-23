@@ -24,8 +24,8 @@ export const Colors = {
     muted: '#A3A3A3',
 
     // Favorites
-    favoriteActive: '#FDFFB6', // Pastel yellow
-    favoriteInactive: '#E5E5E5',
+    favoriteActive: '#E5A100', // Rich amber gold — visible on white
+    favoriteInactive: '#D4D4D4',
 
     // Tags
     chipBackground: '#CDB4DB', 

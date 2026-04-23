@@ -1,8 +1,9 @@
 import { ThemedText } from '@/components/themed-text';
 import { Colors } from '@/constants/theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
+    Keyboard,
     KeyboardAvoidingView,
     Platform,
     Pressable,
@@ -57,6 +58,24 @@ export function NoteEditor({
   const colors = Colors[colorScheme];
   const contentRef = useRef<TextInput>(null);
   const [selection, setSelection] = useState({ start: 0, end: 0 });
+  const [keyboardHeight, setKeyboardHeight] = useState(0);
+
+  useEffect(() => {
+    const showEvent = Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow';
+    const hideEvent = Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide';
+
+    const showSub = Keyboard.addListener(showEvent, (e) => {
+      setKeyboardHeight(e.endCoordinates.height);
+    });
+    const hideSub = Keyboard.addListener(hideEvent, () => {
+      setKeyboardHeight(0);
+    });
+
+    return () => {
+      showSub.remove();
+      hideSub.remove();
+    };
+  }, []);
 
   const handleSelectionChange = (
     e: NativeSyntheticEvent<TextInputSelectionChangeEventData>
@@ -108,12 +127,13 @@ export function NoteEditor({
   return (
     <KeyboardAvoidingView
       style={styles.container}
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-      keyboardVerticalOffset={100}>
+      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+      keyboardVerticalOffset={Platform.OS === 'ios' ? 100 : 0}>
       <ScrollView
         style={styles.scrollView}
         contentContainerStyle={styles.content}
-        keyboardDismissMode="interactive">
+        keyboardDismissMode="interactive"
+        keyboardShouldPersistTaps="handled">
         <TextInput
           style={[styles.titleInput, { color: colors.text }]}
           placeholder="Note title"
@@ -139,7 +159,15 @@ export function NoteEditor({
           autoFocus={autoFocusContent}
         />
       </ScrollView>
-      <View style={[styles.toolbar, { borderTopColor: colors.cardBorder, backgroundColor: colors.background }]}>
+      <View
+        style={[
+          styles.toolbar,
+          {
+            borderTopColor: colors.cardBorder,
+            backgroundColor: colors.background,
+            paddingBottom: Platform.OS === 'android' ? Math.max(8, keyboardHeight > 0 ? 8 : 8) : 8,
+          },
+        ]}>
         <ScrollView
           horizontal
           showsHorizontalScrollIndicator={false}
